@@ -118,6 +118,8 @@ body.home #mute{display:none}
 <script src="data/wildcards-legend.js"></script>
 <script>
 /* ===== GAME_DATA: prompts live here; wildcards live in /data/wildcards-*.js ===== */
+const EM={eso:[],bach:[]};
+const MISSING=['easy','medium','hard','legend'].filter(t=>!window['WC_'+t.toUpperCase()]).map(t=>'data/wildcards-'+t+'.js');
 const LEG=d=>d.words.map(w=>d.lead+' “'+w+'” '+d.tail);
 const GAME_DATA={
 eso:{prompts:[
@@ -141,7 +143,7 @@ eso:{prompts:[
 "Blog post: the music you listen to and why.",
 "Blog post: a sport you play or watch.",
 "Blog post: your tips for surviving exam week."],
-wildcards:{easy:WC_EASY.eso,medium:WC_MEDIUM.eso,hard:WC_HARD.eso,legend:LEG(WC_LEGEND.eso)}},
+wildcards:{easy:(window.WC_EASY||EM).eso,medium:(window.WC_MEDIUM||EM).eso,hard:(window.WC_HARD||EM).eso,legend:LEG((window.WC_LEGEND||{}).eso||{lead:"",tail:"",words:[]})}},
 bach:{prompts:[
 "Is artificial intelligence a threat or an opportunity for young people? Give your opinion.",
 "Social media has changed how we communicate. Write an opinion essay on its effects.",
@@ -163,7 +165,7 @@ bach:{prompts:[
 "Write a story that begins: “Nobody noticed the message until it was too late.”",
 "Narrate a journey that challenged your idea of who you are.",
 "Write a story set in a future where all social media has disappeared."],
-wildcards:{easy:WC_EASY.bach,medium:WC_MEDIUM.bach,hard:WC_HARD.bach,legend:LEG(WC_LEGEND.bach)}}};
+wildcards:{easy:(window.WC_EASY||EM).bach,medium:(window.WC_MEDIUM||EM).bach,hard:(window.WC_HARD||EM).bach,legend:LEG((window.WC_LEGEND||{}).bach||{lead:"",tail:"",words:[]})}}};
 /* ===== SoundFX (Web Audio, no files) ===== */
 const SFX={ctx:null,muted:false,
 init(){if(!this.ctx)try{this.ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(this.ctx&&this.ctx.state=='suspended')this.ctx.resume()},
@@ -182,7 +184,7 @@ const show=id=>{document.querySelectorAll('.s').forEach(s=>s.classList.toggle('o
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 function pick(pool,used,cur){let c=pool.filter(x=>!used.has(x));if(!c.length)c=pool.filter(x=>x!=cur);const x=rnd(c.length?c:pool);used.add(x);return x}
 document.querySelectorAll('.mt').forEach(b=>b.onclick=()=>{SFX.muted=!SFX.muted;document.querySelectorAll('.mt').forEach(x=>x.textContent=SFX.muted?'🔇 SFX Off':'🔊 SFX On');SFX.click()});
-document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{SFX.click();S.lv=b.dataset.lv;show('s2')});
+document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{SFX.click();if(MISSING.length){alert('Missing data files (upload the data folder next to index.html):\n'+MISSING.join('\n'));return}S.lv=b.dataset.lv;show('s2')});
 const TD={easy:"Tarnished Silver · The apprentice's blade. Small, honest challenges that keep your quill steady. Safe and reliable... but never glorious.",
 medium:"Arcane Emerald · Forged in green flame. Sharper grammar and sturdier structures: the sweet spot for any scribe who wants to grow.",
 hard:"Blood Crimson · A pact sealed in red ink. Advanced structures that demand skill and courage, and reward you with a truly impressive text.",
@@ -213,6 +215,7 @@ $('re').onclick=()=>{SFX.click();clearInterval(tI);tRun=false;tl=dur;fmt()};
 $('fin').onclick=()=>{SFX.chime();clearInterval(tI);const dn=S.cards.filter(c=>c.d).length;
 $('mst').innerHTML=`Level: <b>${LVN[S.lv]}</b><br>Wildcards completed: <b>${dn} / 3</b>`+(S.pc?`<br>Word count: <b>${wc()}</b>`:'');
 $('pdf').style.display=S.pc?'':'none';$('md').classList.add('on')};
+if(MISSING.length){const e=document.createElement('p');e.style.cssText='color:#ff6b6b;font-size:.9rem;margin-top:14px;max-width:420px;text-align:center';e.textContent='Missing files: '+MISSING.join(', ');document.querySelector('.hero').appendChild(e)}
 $('ab').onclick=()=>{SFX.click();$('am').classList.add('on')};$('ac').onclick=()=>{SFX.click();$('am').classList.remove('on')};$('am').onclick=e=>{if(e.target.id=='am')$('am').classList.remove('on')};
 $('nw').onclick=()=>{SFX.click();$('md').classList.remove('on');mix={easy:0,medium:0,hard:0,legend:0};T.forEach(k=>$('n-'+k).textContent=0);$('tot').textContent=0;$('go').disabled=true;show('s1')};
 $('pdf').onclick=()=>{SFX.click();const D=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=180;let y=20;
